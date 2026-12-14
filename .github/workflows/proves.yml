@@ -1,0 +1,13 @@
+name: Proves
+on: [push, pull_request]
+jobs:
+  proves:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: public/index.html al dia
+        run: git diff --exit-code public/index.html

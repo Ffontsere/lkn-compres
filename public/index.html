@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control de compres Pettinaroli · LKN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --verd:#00843D; --verd-fosc:#00672F; --verd-clar:#E3F2E9;
+  --tinta:#1C2321; --gris:#5B6661; --linia:#C9D1CD; --fons:#EEF1EF; --blanc:#FFFFFF;
+  --ambre:#B7791F; --ambre-clar:#FBF1DD; --vermell:#B42318; --vermell-clar:#FBE6E3;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 "Source Sans 3",system-ui,sans-serif;color:var(--tinta);background:var(--fons);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--verd);outline-offset:2px}
+header{background:var(--blanc);border-bottom:3px solid var(--verd);display:flex;align-items:stretch;gap:24px;padding:0 20px;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;display:flex;align-items:center;gap:10px;white-space:nowrap}
+header h1 b{background:var(--verd);color:#fff;padding:2px 7px;border-radius:var(--r);font-size:14px;letter-spacing:.02em}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav button{border:0;background:none;padding:14px 12px 11px;border-bottom:3px solid transparent;margin-bottom:-3px;cursor:pointer;color:var(--gris);white-space:nowrap}
+nav button[aria-current=true]{color:var(--tinta);font-weight:600;border-bottom-color:var(--tinta)}
+nav button .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--vermell);color:#fff;font-size:12px;font-weight:600;text-align:center}
+.usuari{margin-left:auto;align-self:center;color:var(--gris);font-size:13px;white-space:nowrap}
+main{padding:20px;max-width:1500px;margin:0 auto}
+h2{font-size:22px;margin:0 0 4px}
+h3{font-size:16px;margin:22px 0 8px}
+.sub{color:var(--gris);margin:0 0 16px}
+.panell{background:var(--blanc);border:1px solid var(--linia);border-radius:var(--r);padding:16px}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.barra .esp{flex:1}
+input[type=search],input[type=text],input[type=date],input[type=number],select,textarea{border:1px solid var(--linia);border-radius:var(--r);padding:7px 9px;background:#fff}
+input[type=search]{min-width:260px}
+.btn{border:1px solid var(--linia);background:#fff;border-radius:var(--r);padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--gris)}
+.btn.prim{background:var(--verd);border-color:var(--verd);color:#fff;font-weight:600}
+.btn.prim:hover{background:var(--verd-fosc)}
+.btn.perill{color:var(--vermell)}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--linia);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 11px;cursor:pointer;border-right:1px solid var(--linia)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--tinta);color:#fff}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{padding:6px 8px;border-bottom:1px solid #E1E6E3;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--gris);font-size:13px;border-bottom:1px solid var(--linia);background:#F7F9F8;position:sticky;top:0;white-space:nowrap}
+th[data-k]{cursor:pointer}
+th[data-k]:hover{color:var(--tinta)}
+th .ord{color:var(--verd)}
+td.n,th.n{text-align:right}
+tr.clic{cursor:pointer}
+tr.clic:hover td{background:#F4F8F6}
+tr.sel td{background:var(--verd-clar)}
+.taula{border:1px solid var(--linia);border-radius:var(--r);overflow:auto;max-height:calc(100vh - 260px)}
+.desc{max-width:340px}
+.petit{font-size:13px;color:var(--gris)}
+.codi{font-size:13px;white-space:nowrap}
+.et{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12.5px;white-space:nowrap;background:var(--fons);color:var(--gris)}
+.et.ok{background:var(--verd-clar);color:var(--verd-fosc)}
+.et.av{background:var(--ambre-clar);color:#8A5A10}
+.et.mal{background:var(--vermell-clar);color:var(--vermell)}
+.et.tinta{background:var(--tinta);color:#fff}
+.retard{color:var(--vermell);font-weight:600}
+.alertes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:16px}
+.alerta{background:#fff;border:1px solid var(--linia);border-left:4px solid var(--ambre);border-radius:var(--r);padding:10px 14px}
+.alerta.mal{border-left-color:var(--vermell)}
+.alerta.ok{border-left-color:var(--verd)}
+.alerta strong{display:block;font-size:24px;line-height:1.1}
+.alerta ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+.alerta a{color:var(--tinta)}
+/* barra de seguiment: comanda ── prevista ── avui */
+.pista{position:relative;width:150px;height:18px}
+.pista .b{position:absolute;top:8px;height:3px;background:#D5DCD8;border-radius:2px}
+.pista .p{position:absolute;top:8px;height:3px;background:var(--verd);border-radius:2px}
+.pista .x{position:absolute;top:8px;height:3px;background:var(--vermell)}
+.pista .m{position:absolute;top:4px;width:2px;height:11px;background:var(--tinta)}
+.pista .e{position:absolute;top:5px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:var(--verd);border:2px solid #fff;box-shadow:0 0 0 1px var(--verd)}
+.zona{display:block;margin-top:4px;border:2px dashed var(--linia);border-radius:var(--r);background:#fff;padding:28px;text-align:center;cursor:pointer}
+.zona.sobre{border-color:var(--verd);background:var(--verd-clar)}
+.doc{background:#fff;border:1px solid var(--linia);border-radius:var(--r);margin-top:14px}
+.doc>.cap{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--linia);flex-wrap:wrap}
+.doc>.cap .t{font-weight:700;font-size:16px}
+.doc>.cos{padding:10px 14px}
+.llista-inc{margin:6px 0 10px;padding-left:18px}
+.llista-inc li{margin:2px 0}
+.llista-inc.mal li::marker{color:var(--vermell)}
+.llista-inc.av li::marker{color:var(--ambre)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--linia);border:1px solid var(--linia);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.kpi{background:#fff;padding:12px 14px}
+.kpi .v{font-size:28px;font-weight:700;line-height:1.1}
+.kpi .l{color:var(--gris);font-size:13.5px}
+.graf{background:#fff;border:1px solid var(--linia);border-radius:var(--r);padding:12px 14px;margin-bottom:16px}
+.graf svg{display:block;width:100%;height:auto}
+.graf svg text{font:12px "Source Sans 3",sans-serif;fill:var(--gris)}
+dialog{border:1px solid var(--linia);border-radius:6px;padding:0;max-width:720px;width:calc(100% - 40px);box-shadow:0 12px 40px rgba(28,35,33,.25)}
+dialog::backdrop{background:rgba(28,35,33,.35)}
+dialog .cap{padding:12px 16px;border-bottom:1px solid var(--linia);display:flex;align-items:center}
+dialog .cap h3{margin:0;flex:1}
+dialog .cos{padding:14px 16px;max-height:70vh;overflow:auto}
+dialog .peu{padding:10px 16px;border-top:1px solid var(--linia);display:flex;gap:8px;justify-content:flex-end}
+dialog.ample{max-width:1150px}
+label.camp{display:block;margin-bottom:10px}
+label.camp span{display:block;font-size:13.5px;color:var(--gris);margin-bottom:3px}
+textarea{width:100%;min-height:220px;font-size:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:9px 16px;border-radius:var(--r);z-index:50}
+.toast.mal{background:var(--vermell)}
+.buit{padding:30px;text-align:center;color:var(--gris);background:#fff;border:1px solid var(--linia);border-radius:var(--r)}
+.dues{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.seg{flex-wrap:wrap}input[type=search]{min-width:0;width:100%}.dues{grid-template-columns:1fr}header{flex-wrap:wrap}.usuari{display:none}main{padding:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.amaga{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>LKN</b> Control de compres Pettinaroli</h1>
+  <nav id="nav"></nav>
+  <div class="usuari" id="usuari"></div>
+</header>
+<main id="main"><div class="buit">Carregant…</div></main>
+<dialog id="dlg"></dialog>
+
+<script>
+// ==PARSERS-INICI==
+// Lectors dels 3 formats fixos (sense IA). Entrada: pàgines amb ítems de text {s,x,y}
+// tal com els dona pdf.js (x,y en punts, y creix cap amunt).
+const P = (() => {
+  const RE_DATA = /^\d{2}\/\d{2}\/\d{2,4}$/;
+  const RE_PETT = /^\d{9,10}[A-Z]?$/;
+
+  function num(s) {
+    if (s == null || s === '') return null;
+    const t = String(s).replace(/\./g, '').replace(',', '.').trim();
+    const n = Number(t);
+    return Number.isFinite(n) ? n : null;
+  }
+  // dd/mm/yy o dd/mm/yyyy -> yyyy-mm-dd
+  function iso(d) {
+    if (!d) return null;
+    const m = String(d).match(/^(\d{2})\/(\d{2})\/(\d{2,4})$/);
+    if (!m) return null;
+    const y = m[3].length === 2 ? '20' + m[3] : m[3];
+    return `${y}-${m[2]}-${m[1]}`;
+  }
+  function rows(items) {
+    const it = items.filter(i => i.s && i.s.trim()).map(i => ({ s: i.s.trim(), x: i.x, y: i.y }))
+      .sort((a, b) => b.y - a.y || a.x - b.x);
+    const out = [];
+    for (const i of it) {
+      const r = out[out.length - 1];
+      if (r && Math.abs(r.y - i.y) <= 2) r.t.push(i); else out.push({ y: i.y, t: [i] });
+    }
+    out.forEach(r => r.t.sort((a, b) => a.x - b.x));
+    return out;
+  }
+  const txt = r => r.t.map(t => t.s).join(' ');
+  const inX = (r, a, b) => r.t.filter(t => t.x >= a && t.x < b);
+  const joinX = (r, a, b) => inX(r, a, b).map(t => t.s).join(' ').trim();
+  const find = (rs, re) => rs.findIndex(r => r.t.some(t => re.test(t.s)));
+
+  function detectar(pages) {
+    const all = pages.flat().map(i => i.s).join(' ');
+    if (/Pedido compra n/i.test(all)) return 'comanda';
+    if (/CONFERMA ORDINE/i.test(all)) return 'confirmacio';
+    if (/DDT\d{2}-\d+/.test(all) && /Vs\. Ordine/i.test(all)) return 'albara';
+    return null;
+  }
+
+  // ---------- Comanda de compra LKN (A3) ----------
+  function comanda(pages) {
+    const res = { tipus: 'comanda', linies: [], avisos: [] };
+    let grup = '', base = null;
+    pages.forEach((items, pi) => {
+      const rs = rows(items);
+      if (pi === 0) {
+        const iN = find(rs, /^Pedido compra n/);
+        if (iN >= 0) { const t = rs[iN].t.find(t => /^\d{4}\/\d+$/.test(t.s)); res.num = t && t.s; }
+        const iR = find(rs, /^Ref\. Pedido:/);
+        if (iR >= 0) res.ref = txt(rs[iR]).replace(/^Ref\. Pedido:\s*/, '').trim();
+        const iF = rs.findIndex(r => r.t.some(t => t.s === 'Fecha'));
+        if (iF >= 0) {
+          for (let k = iF + 1; k < Math.min(iF + 4, rs.length); k++) {
+            const d = rs[k].t.find(t => RE_DATA.test(t.s) && t.x < 100);
+            if (d) { res.data = iso(d.s); break; }
+          }
+        }
+        const iD = find(rs, /^Dirección Envío/);
+        const iP = rs.findIndex(r => r.t.some(t => t.s === 'Proveedor:'));
+        if (iD >= 0) {
+          const adr = [];
+          for (let k = iD + 1; k < (iP > iD ? iP : iD + 6); k++) {
+            const s = joinX(rs[k], 225, 455); if (s) adr.push(s);
+          }
+          const s = joinX(rs[iP] || { t: [] }, 225, 455).replace('Proveedor:', '').trim();
+          if (s) adr.push(s);
+          res.adreca = adr.join(', ');
+        }
+        if (iP >= 0) {
+          for (let k = iP + 1; k < Math.min(iP + 4, rs.length); k++) {
+            const s = joinX(rs[k], 225, 455); if (s) { res.proveidor = s; break; }
+          }
+        }
+      }
+      const iH = rs.findIndex(r => r.t.some(t => t.s === 'Código') && r.t.some(t => /^Su Ref/.test(t.s)));
+      if (iH < 0) return;
+      let iE = rs.findIndex(r => r.t.some(t => /^Observaciones/.test(t.s)));
+      if (iE < 0) iE = rs.length;
+      let last = null;
+      for (let k = iH + 1; k < iE; k++) {
+        const r = rs[k];
+        const codi = inX(r, 0, 90).map(t => t.s).join('');
+        const desc = joinX(r, 90, 320);
+        if (!codi) { if (last && desc) last.descripcio += ' ' + desc; continue; }
+        if (codi === '0') {            // línia de comentari: client / agent / obra
+          grup = desc; last = null; continue;
+        }
+        const quant = num(joinX(r, 405, 455)), preu = num(joinX(r, 455, 495));
+        const dte = num(joinX(r, 495, 540)) || 0, total = num(joinX(r, 540, 600));
+        last = {
+          ordre: res.linies.length + 1, codi_pf: codi, descripcio: desc,
+          codi_pett: joinX(r, 320, 405) || null, quantitat: quant, preu, dte, total,
+          preu_net: preu == null ? null : Math.round(preu * (1 - dte / 100) * 10000) / 10000,
+          grup: grup || null,
+        };
+        res.linies.push(last);
+      }
+      const iB = rs.findIndex(r => r.t.some(t => t.s === 'Base imponible'));
+      if (iB >= 0 && rs[iB + 1]) {
+        const lx = rs[iB].t.find(t => t.s === 'Base imponible').x;
+        const v = rs[iB + 1].t.find(t => Math.abs(t.x - lx) < 45);
+        if (v) base = num(v.s);
+      }
+    });
+    res.base_imposable = base;
+    const suma = Math.round(res.linies.reduce((a, l) => a + (l.total || 0), 0) * 100) / 100;
+    if (!res.num) res.avisos.push('No s\'ha trobat el número de comanda');
+    if (!res.data) res.avisos.push('No s\'ha trobat la data de la comanda');
+    if (base != null && Math.abs(suma - base) > 0.011)
+      res.avisos.push(`La suma de línies (${suma.toFixed(2)}) no quadra amb la base imposable (${base.toFixed(2)}): revisa la lectura`);
+    res.linies.forEach(l => {
+      if (!l.codi_pett) res.avisos.push(`Línia ${l.codi_pf} sense codi Pettinaroli (Su Ref.)`);
+      if (l.quantitat == null) res.avisos.push(`Línia ${l.codi_pf} sense quantitat`);
+    });
+    return res;
+  }
+
+  // ---------- Confirmació de comanda Pettinaroli ----------
+  function confirmacio(pages) {
+    const res = { tipus: 'confirmacio', linies: [], avisos: [] };
+    let imponibile = null;
+    pages.forEach((items, pi) => {
+      const rs = rows(items);
+      if (pi === 0) {
+        const iN = find(rs, /^CE\d{2}-\d+$/);
+        if (iN >= 0) {
+          res.num = rs[iN].t.find(t => /^CE\d{2}-\d+$/.test(t.s)).s;
+          const d = rs[iN].t.find(t => RE_DATA.test(t.s)); res.data = d && iso(d.s);
+        }
+        const iE = rs.findIndex(r => r.t.some(t => t.s === 'DOCUMENTO ESTERNO'));
+        if (iE >= 0) {
+          for (let k = iE + 1; k < Math.min(iE + 4, rs.length); k++) {
+            const t = rs[k].t.find(t => /^\d{4}\/\d+$/.test(t.s));
+            if (t) { res.doc_extern = t.s; break; }
+          }
+        }
+        const lab = rs.flatMap(r => r.t).find(t => t.s === 'DESTINAZIONE');
+        if (lab) {
+          const ys = iE >= 0 ? rs[iE].y : lab.y - 110;
+          res.destinacio = rs.filter(r => r.y < lab.y - 2 && r.y > ys - 12)
+            .map(r => joinX(r, lab.x - 10, 2000)).filter(Boolean).join(', ') || null;
+        }
+      }
+      const iH = rs.findIndex(r => r.t.some(t => t.s === 'DESCRIZIONE') && r.t.some(t => t.s === 'U.M.'));
+      if (iH < 0) return;
+      let iF = rs.findIndex(r => r.t.some(t => t.s === 'IMPONIBILE'));
+      if (iF < 0) iF = rs.length;
+      let last = null;
+      for (let k = iH + 1; k < iF; k++) {
+        const r = rs[k];
+        const codi = inX(r, 125, 240).find(t => RE_PETT.test(t.s));
+        const data = inX(r, 760, 2000).find(t => RE_DATA.test(t.s));
+        if (codi) {
+          const n = s => num(joinX(r, ...s));
+          last = {
+            ordre: res.linies.length + 1, codi_pett: codi.s, descripcio: joinX(r, 240, 430),
+            um: joinX(r, 430, 470), quantitat: n([470, 515]), preu_net: n([515, 570]),
+            dte: n([570, 640]) || 0, import: n([640, 725]),
+            data_sortida: data ? iso(data.s) : null, num_comanda: null, data_comanda: null,
+          };
+          res.linies.push(last);
+          continue;
+        }
+        const ref = r.t.find(t => t.x < 130 && /^\d{4}\/\d+\s*-\s*\d{2}\/\d{2}\/\d{2}/.test(t.s));
+        if (ref && last) {
+          const m = ref.s.match(/^(\d{4}\/\d+)\s*-\s*(\d{2}\/\d{2}\/\d{2,4})/);
+          last.num_comanda = m[1]; last.data_comanda = iso(m[2]);
+          const extra = joinX(r, 240, 430); if (extra) last.descripcio += ' ' + extra;
+        } else if (last) {
+          const extra = joinX(r, 240, 430); if (extra) last.descripcio += ' ' + extra;
+        }
+      }
+      if (iF < rs.length && rs[iF + 1]) {
+        const v = rs[iF + 1].t.find(t => num(t.s) != null); if (v) imponibile = num(v.s);
+      }
+      const iS = rs.findIndex(r => r.t.some(t => t.s === 'SPEDIZIONIERE'));
+      if (iS >= 0 && rs[iS + 1]) {
+        const lx = rs[iS].t.find(t => t.s === 'SPEDIZIONIERE').x;
+        res.transportista = inX(rs[iS + 1], lx - 10, 2000).filter(t => num(t.s) == null).map(t => t.s).join(' ') || res.transportista;
+      }
+    });
+    res.imposable = imponibile;
+    res.linies.forEach(l => { if (!l.num_comanda) l.num_comanda = res.doc_extern || null; });
+    const suma = Math.round(res.linies.reduce((a, l) => a + (l.import || 0), 0) * 100) / 100;
+    if (!res.num) res.avisos.push('No s\'ha trobat el número de confirmació (CE..)');
+    if (imponibile != null && Math.abs(suma - imponibile) > 0.011)
+      res.avisos.push(`La suma de línies (${suma.toFixed(2)}) no quadra amb l'imposable (${imponibile.toFixed(2)}): revisa la lectura`);
+    res.linies.forEach(l => { if (!l.data_sortida) res.avisos.push(`Línia ${l.codi_pett} sense data de sortida`); });
+    return res;
+  }
+
+  // ---------- Albarà (DDT) Pettinaroli ----------
+  function albara(pages) {
+    const res = { tipus: 'albara', linies: [], avisos: [] };
+    let cur = { num_comanda: null, data_comanda: null, num_conf: null };
+    const senseCodi = [];
+    let codisSolts = 0;
+    pages.forEach((items, pi) => {
+      const rs = rows(items);
+      if (pi === 0) {
+        const iN = find(rs, /^DDT\d{2}-\d+$/);
+        if (iN >= 0) {
+          res.num = rs[iN].t.find(t => /^DDT\d{2}-\d+$/.test(t.s)).s;
+          const d = rs[iN].t.find(t => RE_DATA.test(t.s)); res.data = d && iso(d.s);
+        }
+        const lab = rs.flatMap(r => r.t).find(t => t.s === 'SPEDIRE A');
+        if (lab) {
+          const iA = rs.findIndex(r => r.t.some(t => t.s === 'AGENTE'));
+          const yMin = iA >= 0 ? rs[iA].y - 40 : lab.y - 90;
+          res.destinacio = rs.filter(r => r.y < lab.y - 2 && r.y > yMin)
+            .map(r => joinX(r, lab.x - 5, 2000)).filter(Boolean).join(', ') || null;
+        }
+      }
+      const iH = rs.findIndex(r => r.t.some(t => t.s === 'CODICE') && r.t.some(t => /^QTA/.test(t.s)));
+      if (iH < 0) return;
+      let iF = rs.findIndex(r => r.t.some(t => t.s === 'TIPO TRASPORTO'));
+      if (iF < 0) iF = rs.length;
+      for (let k = iH + 1; k < iF; k++) {
+        const r = rs[k], s = txt(r);
+        let m;
+        if ((m = s.match(/Vs\.\s*Ordine\s*Nr\.\s*(\S+)\s*di\s*(\d{2}\/\d{2}\/\d{2,4})?/i))) {
+          cur = { num_comanda: m[1], data_comanda: iso(m[2]), num_conf: null }; continue;
+        }
+        if ((m = s.match(/Ns\.\s*ordine\s*nr\.\s*(CE\d{2}-\d+)/i))) { cur.num_conf = m[1]; continue; }
+        const um = inX(r, 490, 540)[0], q = inX(r, 540, 2000)[0];
+        if (um && q && num(q.s) != null) {
+          const l = {
+            ordre: res.linies.length + 1, model: joinX(r, 0, 140), descripcio: joinX(r, 140, 490),
+            um: um.s, quantitat: num(q.s), codi_pett: null, codi_pf: null, ...cur,
+          };
+          res.linies.push(l); senseCodi.push(l); continue;
+        }
+        const c = r.t.length === 1 && r.t[0].x < 140 && r.t[0].s.match(/^(\d{9,10}[A-Z]?)-\s*(.*)$/);
+        if (c) {
+          codisSolts++;
+          const l = senseCodi.shift();
+          if (l) { l.codi_pett = c[1]; if (/^PF-\d+/.test(c[2])) l.codi_pf = c[2].match(/^PF-\d+/)[0]; }
+          else res.avisos.push(`Codi ${c[1]} sense línia a què assignar-lo`);
+          continue;
+        }
+        const last = res.linies[res.linies.length - 1];
+        if (last && inX(r, 140, 490).length) last.nota = ((last.nota || '') + ' ' + s).trim();
+      }
+      if (iF < rs.length && rs[iF + 1] && !rs[iF + 1].t.some(t => t.s === 'SPEDIZIONIERE')) {
+        const lr = rs[iF], vr = rs[iF + 1];
+        // cada valor va a l'etiqueta de capçalera més propera per l'esquerra
+        const labels = lr.t.slice().sort((a, b) => a.x - b.x);
+        const col = (lbl) => {
+          const v = vr.t.find(t => { const l = labels.filter(l => l.x <= t.x + 5).pop(); return l && l.s === lbl; });
+          return v ? num(v.s) : null; };
+        res.colls = col('NR. COLLI'); res.pes_net = col('PESO NETTO'); res.pes_brut = col('PESO LORDO');
+      }
+      const iS = rs.findIndex(r => r.t.some(t => t.s === 'SPEDIZIONIERE'));
+      if (iS >= 0 && rs[iS + 1] && rs[iS + 1].t[0].x < 100 && !/^NOTE$/.test(rs[iS + 1].t[0].s))
+        res.transportista = rs[iS + 1].t[0].s;
+    });
+    if (!res.num) res.avisos.push('No s\'ha trobat el número d\'albarà (DDT..)');
+    senseCodi.forEach(l => res.avisos.push(`Línia «${l.model}» sense codi Pettinaroli`));
+    if (codisSolts !== res.linies.length)
+      res.avisos.push(`Línies (${res.linies.length}) i codis (${codisSolts}) no quadren: revisa la lectura`);
+    res.linies.forEach(l => { if (!l.num_comanda) res.avisos.push(`Línia «${l.model}» sense comanda de referència`); });
+    return res;
+  }
+
+  function llegir(pages) {
+    const t = detectar(pages);
+    if (t === 'comanda') return comanda(pages);
+    if (t === 'confirmacio') return confirmacio(pages);
+    if (t === 'albara') return albara(pages);
+    return { tipus: null, avisos: ['Document no reconegut: no és una comanda LKN, una confirmació ni un albarà de Pettinaroli'], linies: [] };
+  }
+  return { llegir, detectar, comanda, confirmacio, albara, iso, num, rows };
+})();
+// ==PARSERS-FI==
+
+</script>
+<script>
+'use strict';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// ---------- utilitats ----------
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dt = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(2, 4) : '—';
+const dtL = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '—';
+const nf = (n, d = 0) => n == null || !Number.isFinite(+n) ? '—' : (+n).toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+const DIA = 864e5;
+const dies = (a, b) => (a && b) ? Math.round((Date.parse(b) - Date.parse(a)) / DIA) : null;
+const addDies = (s, n) => new Date(Date.parse(s) + n * DIA).toISOString().slice(0, 10);
+function toast(t, mal) { const d = document.createElement('div'); d.className = 'toast' + (mal ? ' mal' : ''); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), mal ? 6000 : 2600); }
+async function api(ruta, opt = {}) {
+  const r = await fetch(ruta, { ...opt, headers: { 'content-type': 'application/json' }, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  let d = null; try { d = await r.json(); } catch {}
+  if (!r.ok && r.status !== 409) throw new Error((d && d.error) || `Error ${r.status}`);
+  return { status: r.status, ...(d || {}) };
+}
+
+const ESTATS = {
+  sense_confirmar: ['Sense confirmar', 'av'], confirmada: ['Confirmada', ''], parcial: ['Enviada en part', 'av'],
+  enviada: ['Enviada', 'ok'], rebuda: ['Rebuda', 'ok'],
+};
+const etEstat = l => {
+  const [t, c] = ESTATS[l.estat] || [l.estat, ''];
+  return `<span class="et ${l.endarrerida ? 'mal' : c}">${l.endarrerida ? 'Endarrerida' : t}</span>`;
+};
+
+// ---------- estat de l'app ----------
+let E = null;                      // estat calculat que torna el Worker
+const UI = { vista: 'pendents', f: { text: '', filtre: 'pendents', grup: '', anteriors: true }, ord: { k: 'data_prevista', asc: true }, sel: new Set(), cerca: '' };
+const editor = () => E && E.rol === 'editor';
+
+async function recarregar() {
+  try { E = await api('/api/estat'); }
+  catch (e) { $('#main').innerHTML = `<div class="buit">No s'ha pogut carregar l'estat: ${esc(e.message)}</div>`; return; }
+  $('#usuari').textContent = `${E.usuari} (${E.rol === 'editor' ? 'edició' : 'consulta'})`;
+  pinta();
+}
+
+const VISTES = [
+  ['pendents', 'Pendents'], ['cercar', 'Quan arriba?'], ['carregar', 'Carregar documents', true],
+  ['comandes', 'Comandes'], ['confirmacions', 'Confirmacions'], ['albarans', 'Albarans'],
+  ['indicadors', 'Indicadors'], ['config', 'Configuració'],
+];
+function pinta() {
+  const nInc = E.confirmacions.filter(c => c.estat_calc === 'incidencia').length;
+  const badge = { pendents: E.alertes.endarrerides.length, confirmacions: nInc };
+  $('#nav').innerHTML = VISTES.filter(v => !v[2] || editor()).map(([k, t]) =>
+    `<button data-v="${k}" aria-current="${UI.vista === k}">${t}${badge[k] ? `<span class="n">${badge[k]}</span>` : ''}</button>`).join('');
+  ({ pendents: vPendents, cercar: vCercar, carregar: vCarregar, comandes: vComandes, confirmacions: vConfirmacions,
+     albarans: vAlbarans, indicadors: vIndicadors, config: vConfig })[UI.vista]();
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { UI.vista = b.dataset.v; pinta(); } });
+
+// ---------- barra de seguiment ----------
+function pista(l) {
+  const ini = l.data_comanda, prev = l.data_prevista, avui = E.avui, env = l.data_enviament;
+  if (!ini) return '';
+  const fi = [prev, avui, env].filter(Boolean).sort().pop();
+  const span = Math.max(dies(ini, fi), 1), W = 150, x = s => Math.max(0, Math.min(W, dies(ini, s) / span * W));
+  let h = `<div class="pista" title="Comanda ${dt(ini)} · prevista ${dt(prev)}${env ? ' · enviat ' + dt(env) : ''}"><div class="b" style="left:0;width:${W}px"></div>`;
+  const fins = l.pendent > 0 ? avui : env;
+  if (prev) {
+    h += `<div class="p" style="left:0;width:${x(fins < prev ? fins : prev)}px"></div>`;
+    if (fins > prev) h += `<div class="x" style="left:${x(prev)}px;width:${x(fins) - x(prev)}px"></div>`;
+    h += `<div class="m" style="left:${x(prev) - 1}px"></div>`;
+  }
+  if (env) h += `<div class="e" style="left:${x(env)}px"></div>`;
+  return h + '</div>';
+}
+
+// ---------- taula genèrica ordenable ----------
+function ordena(rows, ord) {
+  const k = ord.k, s = ord.asc ? 1 : -1;
+  return rows.slice().sort((a, b) => {
+    const va = a[k], vb = b[k];
+    if (va == null && vb == null) return 0; if (va == null) return 1; if (vb == null) return -1;
+    return (typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb), 'ca', { numeric: true })) * s;
+  });
+}
+const th = (k, t, cls = '') => `<th data-k="${k}" class="${cls}">${t}${UI.ord.k === k ? `<span class="ord">${UI.ord.asc ? ' ▲' : ' ▼'}</span>` : ''}</th>`;
+function enllacaOrdre(el, repinta) {
+  el.querySelectorAll('th[data-k]').forEach(h => h.onclick = () => {
+    UI.ord = { k: h.dataset.k, asc: UI.ord.k === h.dataset.k ? !UI.ord.asc : true }; repinta();
+  });
+}
+function exportaExcel(nom, files) {
+  const ws = XLSX.utils.json_to_sheet(files);
+  ws['!cols'] = Object.keys(files[0] || {}).map(k => ({ wch: Math.min(60, Math.max(k.length, ...files.map(f => String(f[k] ?? '').length)) + 2) }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Dades');
+  XLSX.writeFile(wb, `${E.avui.replace(/-/g, '')} ${nom}.xlsx`);
+}
+
+// =============== PENDENTS ===============
+function liniesFiltrades() {
+  const f = UI.f, t = f.text.trim().toLowerCase(), fiSet = addDies(E.avui, 7);
+  return E.linies.filter(l => {
+    if (!f.anteriors && l.anterior) return false;
+    if (f.grup && (l.grup || '') !== f.grup) return false;
+    if (f.filtre === 'pendents' && !(l.pendent > 0)) return false;
+    if (f.filtre === 'endarrerides' && !l.endarrerida) return false;
+    if (f.filtre === 'setmana' && !(l.pendent > 0 && l.data_prevista && l.data_prevista >= E.avui && l.data_prevista <= fiSet)) return false;
+    if (f.filtre === 'sense_conf' && l.estat !== 'sense_confirmar') return false;
+    if (t && ![l.num_comanda, l.codi_pf, l.codi_pett, l.descripcio, l.grup, l.num_conf].join(' ').toLowerCase().includes(t)) return false;
+    return true;
+  });
+}
+function vPendents() {
+  const A = E.alertes, inc = E.confirmacions.filter(c => c.estat_calc === 'incidencia');
+  const fiSet = addDies(E.avui, 7);
+  const surten = E.linies.filter(l => l.pendent > 0 && l.data_prevista && l.data_prevista >= E.avui && l.data_prevista <= fiSet);
+  const grups = [...new Set(E.linies.filter(l => l.pendent > 0 && l.grup).map(l => l.grup))].sort();
+  const li = (arr, f) => arr.slice(0, 4).map(f).join('') + (arr.length > 4 ? `<li>i ${arr.length - 4} més</li>` : '');
+  $('#main').innerHTML = `
+  <h2>Material pendent de rebre</h2>
+  <p class="sub">Dates de sortida de fàbrica segons la confirmació de Pettinaroli, o la data que hi hàgiu posat si han avisat d'un retard.</p>
+  <div class="alertes">
+    <div class="alerta ${A.endarrerides.length ? 'mal' : 'ok'}"><strong>${A.endarrerides.length}</strong>línies endarrerides
+      ${A.endarrerides.length ? `<ul>${li(A.endarrerides, l => `<li>${esc(l.num_comanda)} ${esc(l.codi_pf || l.codi_pett)}: +${l.dies_retard} dies</li>`)}</ul>` : ''}</div>
+    <div class="alerta ok"><strong>${surten.length}</strong>línies surten aquesta setmana</div>
+    <div class="alerta ${A.sense_confirmar.length ? '' : 'ok'}"><strong>${A.sense_confirmar.length}</strong>comandes sense confirmació després de ${E.config.dies_sense_conf} dies
+      ${A.sense_confirmar.length ? `<ul>${li(A.sense_confirmar, c => `<li><a href="#" data-com="${esc(c.num)}">${esc(c.num)}</a> del ${dt(c.data)}: ${c.dies} dies</li>`)}</ul>` : ''}</div>
+    <div class="alerta ${inc.length ? 'mal' : 'ok'}"><strong>${inc.length}</strong>confirmacions amb incidències per revisar
+      ${inc.length ? `<ul>${li(inc, c => `<li><a href="#" data-conf="${esc(c.num)}">${esc(c.num)}</a>: ${c.incidencies.length} ${c.incidencies.length > 1 ? 'incidències' : 'incidència'}</li>`)}</ul>` : ''}</div>
+  </div>
+  <div class="barra">
+    <input type="search" id="fText" placeholder="Cerca per comanda, codi, descripció o client" value="${esc(UI.f.text)}">
+    <div class="seg" id="fFiltre">${[['pendents', 'Tot el pendent'], ['endarrerides', 'Endarrerides'], ['setmana', 'Surten en 7 dies'], ['sense_conf', 'Sense confirmar'], ['totes', 'Totes les línies']]
+      .map(([k, t]) => `<button data-f="${k}" aria-pressed="${UI.f.filtre === k}">${t}</button>`).join('')}</div>
+    <select id="fGrup"><option value="">Tots els clients i agents</option>${grups.map(g => `<option ${UI.f.grup === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
+    <label class="petit"><input type="checkbox" id="fAnt" ${UI.f.anteriors ? 'checked' : ''}> Incloure comandes anteriors al ${dt(E.config.inici)}</label>
+    <span class="esp"></span>
+    <span class="petit" id="nSel"></span>
+    ${editor() ? `<button class="btn" id="bData" disabled>Canviar data prevista</button>` : ''}
+    <button class="btn" id="bCorreu" disabled>Correu a l'agent</button>
+    <button class="btn" id="bXls">Exportar a Excel</button>
+  </div>
+  <div class="taula" id="tPend"></div>`;
+  const repinta = () => taulaPendents();
+  $('#fText').oninput = e => { UI.f.text = e.target.value; repinta(); };
+  $('#fFiltre').onclick = e => { const b = e.target.closest('button'); if (!b) return; UI.f.filtre = b.dataset.f; $('#fFiltre').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); repinta(); };
+  $('#fGrup').onchange = e => { UI.f.grup = e.target.value; repinta(); };
+  $('#fAnt').onchange = e => { UI.f.anteriors = e.target.checked; repinta(); };
+  $('#main').querySelectorAll('[data-com]').forEach(a => a.onclick = ev => { ev.preventDefault(); fitxaComanda(a.dataset.com); });
+  $('#main').querySelectorAll('[data-conf]').forEach(a => a.onclick = ev => { ev.preventDefault(); fitxaConf(a.dataset.conf); });
+  if ($('#bData')) $('#bData').onclick = () => dlgData([...UI.sel]);
+  $('#bCorreu').onclick = () => dlgCorreu([...UI.sel]);
+  $('#bXls').onclick = () => exportaExcel('Pendents Pettinaroli', ordena(liniesFiltrades(), UI.ord).map(l => ({
+    'Comanda': l.num_comanda, 'Data comanda': dtL(l.data_comanda), 'Client / agent': l.grup || '', 'Codi PF': l.codi_pf,
+    'Codi Pettinaroli': l.codi_pett, 'Descripció': l.descripcio, 'Quantitat': l.quantitat, 'Enviat': l.enviat, 'Pendent': l.pendent,
+    'Confirmació': l.num_conf || '', 'Data confirmada': dtL(l.data_conf), 'Data prevista': dtL(l.data_prevista),
+    'Dies de retard': l.dies_retard || 0, 'Estat': l.endarrerida ? 'Endarrerida' : (ESTATS[l.estat] || [l.estat])[0],
+  })));
+  repinta();
+}
+function taulaPendents() {
+  const rows = ordena(liniesFiltrades(), UI.ord);
+  const vis = new Set(rows.map(l => l.id));
+  for (const id of [...UI.sel]) if (!vis.has(id)) UI.sel.delete(id);
+  const el = $('#tPend');
+  if (!rows.length) { el.innerHTML = `<div class="buit">Cap línia amb aquests filtres.</div>`; actualitzaSel(); return; }
+  el.innerHTML = `<table><thead><tr><th><input type="checkbox" id="selTot" aria-label="Seleccionar-les totes"></th>
+    ${th('num_comanda', 'Comanda')}${th('grup', 'Client / agent')}${th('codi_pf', 'Codi')}${th('descripcio', 'Descripció')}
+    ${th('pendent', 'Pendent', 'n')}${th('num_conf', 'Confirmació')}${th('data_prevista', 'Prevista')}${th('dies_retard', 'Retard', 'n')}<th>Seguiment</th>${th('estat', 'Estat')}</tr></thead><tbody>
+    ${rows.map(l => `<tr data-id="${l.id}" class="${UI.sel.has(l.id) ? 'sel' : ''}">
+      <td><input type="checkbox" data-s="${l.id}" ${UI.sel.has(l.id) ? 'checked' : ''} aria-label="Seleccionar"></td>
+      <td><a href="#" data-com="${esc(l.num_comanda)}">${esc(l.num_comanda)}</a><div class="petit">${dt(l.data_comanda)}${l.anterior ? ' · anterior' : ''}</div></td>
+      <td class="petit">${esc(l.grup || '')}</td>
+      <td class="codi">${esc(l.codi_pf || '')}<div class="petit">${esc(l.codi_pett || '')}</div></td>
+      <td class="desc">${esc(l.descripcio)}${l.incidencies.length ? `<div class="petit" style="color:var(--vermell)">${esc(l.incidencies.join('; '))}</div>` : ''}</td>
+      <td class="n">${nf(l.pendent)}${l.enviat ? `<div class="petit">de ${nf(l.quantitat)}</div>` : ''}</td>
+      <td class="codi">${esc(l.num_conf || '—')}</td>
+      <td>${dt(l.data_prevista)}${l.canvis.length ? `<div class="petit" title="${esc(l.canvis.map(c => dt(c.creat_el.slice(0, 10)) + ': ' + dt(c.data_anterior) + ' → ' + dt(c.data_nova) + ' ' + (c.motiu || '')).join('\n'))}">confirmada ${dt(l.data_conf)}</div>` : ''}</td>
+      <td class="n ${l.endarrerida ? 'retard' : ''}">${l.endarrerida ? '+' + l.dies_retard : ''}</td>
+      <td>${pista(l)}</td><td>${etEstat(l)}</td></tr>`).join('')}</tbody></table>`;
+  enllacaOrdre(el, taulaPendents);
+  el.querySelectorAll('[data-com]').forEach(a => a.onclick = ev => { ev.preventDefault(); fitxaComanda(a.dataset.com); });
+  el.querySelectorAll('[data-s]').forEach(c => c.onchange = () => { const id = +c.dataset.s; c.checked ? UI.sel.add(id) : UI.sel.delete(id); c.closest('tr').classList.toggle('sel', c.checked); actualitzaSel(); });
+  $('#selTot').checked = rows.length && rows.every(l => UI.sel.has(l.id));
+  $('#selTot').onchange = e => { rows.forEach(l => e.target.checked ? UI.sel.add(l.id) : UI.sel.delete(l.id)); taulaPendents(); };
+  actualitzaSel();
+}
+function actualitzaSel() {
+  const n = UI.sel.size;
+  if ($('#nSel')) $('#nSel').textContent = n ? `${n} seleccionada${n > 1 ? 'es' : ''}` : '';
+  if ($('#bData')) $('#bData').disabled = !n;
+  if ($('#bCorreu')) $('#bCorreu').disabled = !n;
+}
+
+// ---------- diàleg: canviar data prevista ----------
+function dlgData(ids) {
+  const ls = E.linies.filter(l => ids.includes(l.id));
+  const codis = [...new Set(ls.map(l => l.codi_pett))];
+  // Pettinaroli avisa per article: oferir aplicar-ho a totes les línies pendents del mateix codi
+  const altres = E.linies.filter(l => l.pendent > 0 && codis.includes(l.codi_pett) && !ids.includes(l.id));
+  obreDlg(`Canviar la data prevista`, `
+    <p>${ls.length} línia${ls.length > 1 ? 'es' : ''} seleccionada${ls.length > 1 ? 'es' : ''}: ${esc(codis.join(', '))}</p>
+    <label class="camp"><span>Nova data de sortida de fàbrica</span><input type="date" id="dNova" required value="${ls[0]?.data_prevista || ''}"></label>
+    <label class="camp"><span>Motiu (p. ex. «Correu de l'Alberto del 14/12»)</span><input type="text" id="dMotiu" style="width:100%"></label>
+    ${altres.length ? `<label class="camp"><input type="checkbox" id="dAltres" checked> Aplicar-ho també a ${altres.length} línia${altres.length > 1 ? 'es' : ''} pendent${altres.length > 1 ? 's' : ''} del mateix article en altres comandes (${esc([...new Set(altres.map(l => l.num_comanda))].join(', '))})</label>` : ''}
+    <p class="petit">Es guarda l'historial: la data confirmada original es manté per calcular la puntualitat de Pettinaroli.</p>`,
+    `<button class="btn" data-tanca>Cancel·lar</button><button class="btn prim" id="dDesa">Desar la data</button>`);
+  $('#dDesa').onclick = async () => {
+    const data_nova = $('#dNova').value; if (!data_nova) return toast('Posa una data', true);
+    const linies = [...ids, ...($('#dAltres')?.checked ? altres.map(l => l.id) : [])];
+    try { const r = await api('/api/retard', { method: 'POST', body: { linies, data_nova, motiu: $('#dMotiu').value } });
+      tancaDlg(); toast(`Data canviada a ${r.canviades} línia${r.canviades === 1 ? '' : 'es'}`); UI.sel.clear(); recarregar(); }
+    catch (e) { toast(e.message, true); }
+  };
+}
+
+// ---------- diàleg: esborrany de correu a l'agent ----------
+function dlgCorreu(ids) {
+  const ls = E.linies.filter(l => ids.includes(l.id));
+  const grups = [...new Set(ls.map(l => l.grup || 'Sense client'))];
+  const text = g => {
+    const gl = ls.filter(l => (l.grup || 'Sense client') === g);
+    const coms = [...new Set(gl.map(l => l.num_comanda))];
+    return `Hola,\n\nOs informamos del plazo actualizado del siguiente material${g !== 'Sense client' ? ` (${g})` : ''}:\n\n` +
+      gl.map(l => `- ${l.codi_pf || l.codi_pett}  ${l.descripcio}: ${nf(l.pendent)} u. — salida de fábrica prevista ${dtL(l.data_prevista)}` +
+        (l.data_conf && l.data_prevista !== l.data_conf ? ` (antes ${dtL(l.data_conf)})` : '')).join('\n') +
+      `\n\nLa entrega en destino suele ser unos días después de la salida de fábrica.\nSentimos las molestias.\n\nUn saludo,\n\nLKN Sistemes S.L.\n\nRef. pedido de compra: ${coms.join(', ')}`;
+  };
+  const assumpte = g => `Plazo de entrega material${g !== 'Sense client' ? ' – ' + g : ''}`;
+  obreDlg(`Correu a l'agent`, `
+    ${grups.length > 1 ? `<label class="camp"><span>Les línies són de ${grups.length} clients o agents: se'n prepara un correu per a cadascun</span><select id="cGrup">${grups.map(g => `<option>${esc(g)}</option>`).join('')}</select></label>` : `<p><b>${esc(grups[0])}</b></p>`}
+    <label class="camp"><span>Per a</span><input type="text" id="cPer" style="width:100%" placeholder="correu de l'agent"></label>
+    <label class="camp"><span>Assumpte</span><input type="text" id="cAss" style="width:100%"></label>
+    <label class="camp"><span>Text (el pots retocar)</span><textarea id="cText"></textarea></label>`,
+    `<button class="btn" data-tanca>Tancar</button><button class="btn" id="cCopia">Copiar el text</button><button class="btn prim" id="cObre">Obrir a Outlook</button>`);
+  const omple = () => { const g = $('#cGrup') ? $('#cGrup').value : grups[0]; $('#cAss').value = assumpte(g); $('#cText').value = text(g); };
+  if ($('#cGrup')) $('#cGrup').onchange = omple;
+  omple();
+  $('#cCopia').onclick = async () => { await navigator.clipboard.writeText($('#cText').value); toast('Text copiat'); };
+  $('#cObre').onclick = () => { location.href = `mailto:${encodeURIComponent($('#cPer').value)}?subject=${encodeURIComponent($('#cAss').value)}&body=${encodeURIComponent($('#cText').value)}`; };
+}
+
+// ---------- diàlegs ----------
+function obreDlg(titol, cos, peu = `<button class="btn" data-tanca>Tancar</button>`, ample) {
+  const d = $('#dlg'); d.className = ample ? 'ample' : '';
+  d.innerHTML = `<div class="cap"><h3>${titol}</h3><button class="btn" data-tanca aria-label="Tancar">✕</button></div><div class="cos">${cos}</div><div class="peu">${peu}</div>`;
+  d.querySelectorAll('[data-tanca]').forEach(b => b.onclick = tancaDlg);
+  if (!d.open) d.showModal();
+}
+function tancaDlg() { $('#dlg').close(); }
+
+// =============== QUAN ARRIBA? ===============
+function vCercar() {
+  $('#main').innerHTML = `<h2>Quan arriba?</h2>
+    <p class="sub">Escriu un codi PF, un codi Pettinaroli o part de la descripció.</p>
+    <div class="barra"><input type="search" id="q" style="min-width:420px;font-size:17px" placeholder="p. ex. PF-326035, 3701594050C o 51L 1/2" value="${esc(UI.cerca)}" autofocus></div>
+    <div id="res"></div>`;
+  const run = () => {
+    const t = UI.cerca.trim().toLowerCase(), el = $('#res');
+    if (t.length < 2) { el.innerHTML = ''; return; }
+    const ls = E.linies.filter(l => [l.codi_pf, l.codi_pett, l.descripcio].join(' ').toLowerCase().includes(t));
+    if (!ls.length) { el.innerHTML = `<div class="buit">Cap article coincideix amb «${esc(UI.cerca)}».</div>`; return; }
+    const perCodi = new Map(); ls.forEach(l => { if (!perCodi.has(l.codi_pett)) perCodi.set(l.codi_pett, []); perCodi.get(l.codi_pett).push(l); });
+    el.innerHTML = [...perCodi.entries()].slice(0, 30).map(([codi, g]) => {
+      const pend = g.filter(l => l.pendent > 0).sort((a, b) => (a.data_prevista || '9').localeCompare(b.data_prevista || '9'));
+      const st = estadistica(E.linies.filter(l => l.codi_pett === codi && !l.anterior));
+      return `<div class="doc"><div class="cap"><span class="t">${esc(g[0].codi_pf || '')} ${esc(codi)}</span><span>${esc(g[0].descripcio)}</span>
+        <span class="esp" style="flex:1"></span>
+        <span class="petit">${st.n ? `Termini real: ${nf(st.lead)} dies de mitjana (${st.n} enviament${st.n > 1 ? 's' : ''}), retard mitjà ${st.desv >= 0 ? '+' : ''}${nf(st.desv, 1)} dies` : 'Encara no hi ha enviaments per calcular el termini real'}</span></div>
+        <div class="cos">${pend.length ? `<table><thead><tr><th>Comanda</th><th>Client / agent</th><th class="n">Pendent</th><th>Prevista</th><th>Seguiment</th><th>Estat</th></tr></thead><tbody>
+          ${pend.map(l => `<tr><td><a href="#" data-com="${esc(l.num_comanda)}">${esc(l.num_comanda)}</a></td><td>${esc(l.grup || '')}</td><td class="n">${nf(l.pendent)}</td>
+          <td><b>${dtL(l.data_prevista)}</b></td><td>${pista(l)}</td><td>${etEstat(l)}</td></tr>`).join('')}</tbody></table>`
+          : '<p class="petit">No hi ha res pendent d\'aquest article.</p>'}</div></div>`;
+    }).join('');
+    el.querySelectorAll('[data-com]').forEach(a => a.onclick = ev => { ev.preventDefault(); fitxaComanda(a.dataset.com); });
+  };
+  $('#q').oninput = e => { UI.cerca = e.target.value; run(); };
+  run();
+}
+
+// =============== CARREGAR DOCUMENTS ===============
+let carregats = [];
+function vCarregar() {
+  $('#main').innerHTML = `<h2>Carregar documents</h2>
+    <p class="sub">Comandes de compra de LKN, confirmacions (CE..) i albarans (DDT..) de Pettinaroli. Es detecta el tipus sol. Primer en veus el resultat; no es desa res fins que premis «Desar».</p>
+    <label class="zona" id="zona"><input type="file" id="fit" accept="application/pdf" multiple hidden>
+      <b>Arrossega aquí els PDF</b> o fes clic per triar-los</label>
+    <div id="docs"></div>`;
+  const z = $('#zona');
+  z.ondragover = e => { e.preventDefault(); z.classList.add('sobre'); };
+  z.ondragleave = () => z.classList.remove('sobre');
+  z.ondrop = e => { e.preventDefault(); z.classList.remove('sobre'); llegeix([...e.dataTransfer.files]); };
+  $('#fit').onchange = e => { llegeix([...e.target.files]); e.target.value = ''; };
+  pintaDocs();
+}
+async function llegeix(fitxers) {
+  // ordre: comandes, confirmacions, albarans, perquè el creuament es vegi bé
+  const nous = [];
+  for (const f of fitxers.filter(f => /\.pdf$/i.test(f.name))) {
+    const it = { nom: f.name, estat: 'llegint' }; carregats.unshift(it); nous.push(it); pintaDocs();
+    try {
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+      const pags = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const tc = await (await pdf.getPage(p)).getTextContent();
+        pags.push(tc.items.map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5] })));
+      }
+      it.doc = P.llegir(pags); it.estat = it.doc.tipus ? 'llegit' : 'error';
+    } catch (e) { it.estat = 'error'; it.error = 'No s\'ha pogut llegir el PDF: ' + e.message; }
+  }
+  const ordre = { comanda: 0, confirmacio: 1, albara: 2 };
+  for (const it of nous.filter(i => i.estat === 'llegit').sort((a, b) => ordre[a.doc.tipus] - ordre[b.doc.tipus])) await simula(it);
+  pintaDocs();
+}
+async function simula(it) {
+  try { const r = await api('/api/document', { method: 'POST', body: { doc: it.doc, simular: true, reemplacar: true } }); it.sim = r; it.existeix = r.existeix; }
+  catch (e) { it.error = e.message; }
+}
+const NOMS = { comanda: 'Comanda de compra', confirmacio: 'Confirmació de Pettinaroli', albara: 'Albarà de Pettinaroli' };
+function pintaDocs() {
+  const el = $('#docs'); if (!el) return;
+  el.innerHTML = carregats.map((it, i) => {
+    const d = it.doc;
+    if (it.estat === 'llegint') return `<div class="doc"><div class="cap"><span class="t">${esc(it.nom)}</span><span class="petit">Llegint…</span></div></div>`;
+    if (it.estat === 'error' || !d?.tipus) return `<div class="doc"><div class="cap"><span class="t">${esc(it.nom)}</span><span class="et mal">No llegit</span></div>
+      <div class="cos">${esc(it.error || d?.avisos?.join(' ') || '')}</div></div>`;
+    const lect = d.avisos.length ? `<ul class="llista-inc av">${d.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : '';
+    let estat = it.desat ? '<span class="et ok">Desat</span>' : it.existeix ? '<span class="et av">Ja existeix</span>' : '<span class="et">Pendent de desar</span>';
+    const boto = it.desat ? '' : `<button class="btn prim" data-desa="${i}">${it.existeix ? 'Reemplaçar' : 'Desar'}</button>`;
+    return `<div class="doc"><div class="cap"><span class="t">${NOMS[d.tipus]} ${esc(d.num || '')}</span>
+      <span class="petit">${dtL(d.data)} · ${esc(it.nom)}</span>${estat}<span style="flex:1"></span>
+      <button class="btn" data-treu="${i}">Treure</button>${boto}</div>
+      <div class="cos">${lect}${it.error ? `<p style="color:var(--vermell)">${esc(it.error)}</p>` : ''}${detallSim(it)}</div></div>`;
+  }).join('');
+  el.querySelectorAll('[data-treu]').forEach(b => b.onclick = () => { carregats.splice(+b.dataset.treu, 1); pintaDocs(); });
+  el.querySelectorAll('[data-desa]').forEach(b => b.onclick = () => desa(carregats[+b.dataset.desa], b));
+}
+function detallSim(it) {
+  const d = it.doc, s = it.sim;
+  if (d.tipus === 'comanda') {
+    const ant = s?.comanda?.anterior;
+    return `${ant ? `<p class="petit">Comanda anterior al ${dt(E.config.inici)}: es controla, però no compta als indicadors.</p>` : ''}
+      <p class="petit">${esc(d.ref || '')} · ${esc(d.adreca || '')}</p>
+      <table><thead><tr><th>Codi</th><th>Codi Pettinaroli</th><th>Descripció</th><th>Client / agent</th><th class="n">Quant.</th><th class="n">Preu net</th><th class="n">Total</th></tr></thead><tbody>
+      ${d.linies.map(l => `<tr><td class="codi">${esc(l.codi_pf)}</td><td class="codi">${esc(l.codi_pett || '')}</td><td class="desc">${esc(l.descripcio)}</td><td class="petit">${esc(l.grup || '')}</td>
+        <td class="n">${nf(l.quantitat)}</td><td class="n">${nf(l.preu_net, 4)}</td><td class="n">${nf(l.total, 2)}</td></tr>`).join('')}</tbody></table>
+      <p class="petit">${d.linies.length} línies · base imposable ${nf(d.base_imposable, 2)} €</p>`;
+  }
+  if (d.tipus === 'confirmacio') {
+    const c = s?.confirmacio;
+    const inc = c?.incidencies || [], av = c?.avisos || [];
+    const lin = c ? c.linies : d.linies;
+    return `${inc.length ? `<p><span class="et mal">${inc.length} ${inc.length > 1 ? 'incidències' : 'incidència'}</span></p><ul class="llista-inc mal">${inc.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+        : c && !av.length && lin.some(l => l.estat === 'ok') ? '<p><span class="et ok">Quadra amb la comanda</span></p>' : ''}
+      ${av.length ? `<ul class="llista-inc av">${av.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <p class="petit">Comanda ${esc(d.doc_extern || '')} · destinació: ${esc(d.destinacio || 'magatzem LKN')}</p>
+      <table><thead><tr><th>Comanda</th><th>Codi Pettinaroli</th><th>Descripció</th><th class="n">Quant.</th><th class="n">Preu net</th><th>Sortida</th><th>Resultat</th></tr></thead><tbody>
+      ${lin.map(l => `<tr><td>${esc(l.num_comanda)}</td><td class="codi">${esc(l.codi_pett)}</td><td class="desc">${esc(l.descripcio)}</td><td class="n">${nf(l.quantitat)}</td>
+        <td class="n">${nf(l.preu_net, 2)}</td><td>${dt(l.data_sortida)}</td>
+        <td>${l.estat ? estatLiniaConf(l) : ''}</td></tr>`).join('')}</tbody></table>`;
+  }
+  const a = s?.albara, lin = a ? a.linies : d.linies;
+  return `${a?.avisos?.length ? `<ul class="llista-inc av">${a.avisos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <p class="petit">${lin.length} línies de ${new Set(lin.map(l => l.num_comanda)).size} comandes · ${nf(d.colls)} colls · ${nf(d.pes_brut, 0)} kg · ${esc(d.transportista || '')}${d.destinacio ? ' · enviat a ' + esc(d.destinacio) : ''}</p>
+    ${taulaLiniesAlbara(lin)}`;
+}
+function estatLiniaConf(l) {
+  const m = { ok: ['Correcta', 'ok'], incidencia: ['Incidència', 'mal'], anterior: ['Comanda anterior', ''], comanda_no_carregada: ['Comanda no carregada', 'av'] }[l.estat] || [l.estat, ''];
+  return `<span class="et ${m[1]}">${m[0]}</span>${l.notes?.length ? `<div class="petit">${esc(l.notes.join('; '))}</div>` : ''}`;
+}
+function taulaLiniesAlbara(lin) {
+  const m = { assignada: ['Assignada', 'ok'], sobrant: ['Més del pendent', 'mal'], no_demanat: ['No és a la comanda', 'mal'], anterior: ['Comanda anterior', ''], comanda_no_carregada: ['Comanda no carregada', 'av'] };
+  return `<table><thead><tr><th>Comanda</th><th>Codi Pettinaroli</th><th>Model</th><th>Descripció</th><th class="n">Quant.</th><th>Prevista</th><th class="n">Desviació</th><th>Resultat</th></tr></thead><tbody>
+    ${lin.map(l => { const a = l.assignacions?.[0]; const e = m[l.estat] || ['—', ''];
+      return `<tr><td>${esc(l.num_comanda)}</td><td class="codi">${esc(l.codi_pett || '')}</td><td>${esc(l.model)}</td><td class="desc">${esc(l.descripcio)}${l.nota ? `<div class="petit">${esc(l.nota)}</div>` : ''}</td>
+      <td class="n">${nf(l.quantitat)}</td><td>${a ? dt(a.data_conf) : ''}</td>
+      <td class="n ${a?.desviacio > 0 ? 'retard' : ''}">${a && a.desviacio != null ? (a.desviacio > 0 ? '+' : '') + a.desviacio + ' d' : ''}</td>
+      <td>${l.estat ? `<span class="et ${e[1]}">${e[0]}</span>` : ''}</td></tr>`; }).join('')}</tbody></table>`;
+}
+async function desa(it, b) {
+  if (it.existeix && !confirm(`${NOMS[it.doc.tipus]} ${it.doc.num} ja està desada. Vols substituir-la per aquesta lectura?` +
+    (it.doc.tipus === 'comanda' ? '\nEs perdran els canvis manuals de data de les seves línies.' : ''))) return;
+  b.disabled = true;
+  try {
+    const r = await api('/api/document', { method: 'POST', body: { doc: it.doc, reemplacar: !!it.existeix } });
+    if (r.duplicat) { it.existeix = true; toast(`${it.doc.num} ja existeix`, true); }
+    else { it.desat = true; it.sim = r; toast(`${NOMS[it.doc.tipus]} ${it.doc.num} desada`); }
+    E = await api('/api/estat');
+    for (const o of carregats.filter(o => o !== it && !o.desat && o.doc?.tipus)) await simula(o);
+  } catch (e) { toast(e.message, true); }
+  pintaDocs(); pinta();
+}
+
+// =============== COMANDES ===============
+function vComandes() {
+  const rows = E.comandes.map(c => {
+    const ls = E.linies.filter(l => l.num_comanda === c.num);
+    return { ...c, n: ls.length, pend: ls.filter(l => l.pendent > 0).length, retard: ls.filter(l => l.endarrerida).length,
+      grups: [...new Set(ls.map(l => l.grup).filter(Boolean))].join(', '),
+      prev: ls.filter(l => l.pendent > 0).map(l => l.data_prevista).filter(Boolean).sort().pop() || null };
+  });
+  $('#main').innerHTML = `<h2>Comandes de compra</h2><p class="sub">${rows.length} comandes carregades.</p>
+    <div class="barra"><input type="search" id="fc" placeholder="Cerca per número, referència o client"></div><div class="taula" id="tc"></div>`;
+  const run = () => {
+    const t = $('#fc').value.toLowerCase();
+    const rs = ordena(rows.filter(r => !t || [r.num, r.ref, r.grups].join(' ').toLowerCase().includes(t)), UI.ord.k in (rows[0] || {}) ? UI.ord : { k: 'num', asc: false });
+    $('#tc').innerHTML = rs.length ? `<table><thead><tr>${th('num', 'Comanda')}${th('data', 'Data')}${th('ref', 'Referència')}${th('grups', 'Clients / agents')}
+      ${th('n', 'Línies', 'n')}${th('pend', 'Pendents', 'n')}${th('retard', 'Endarrerides', 'n')}${th('prev', 'Última prevista')}<th>Confirmació</th></tr></thead><tbody>
+      ${rs.map(r => `<tr class="clic" data-com="${esc(r.num)}"><td><b>${esc(r.num)}</b>${r.anterior ? ' <span class="et">anterior</span>' : ''}</td><td>${dt(r.data)}</td><td>${esc(r.ref || '')}</td><td class="petit">${esc(r.grups)}</td>
+        <td class="n">${r.n}</td><td class="n">${r.pend || ''}</td><td class="n ${r.retard ? 'retard' : ''}">${r.retard || ''}</td><td>${dt(r.prev)}</td>
+        <td>${r.confirmacions.length ? esc(r.confirmacions.join(', ')) : '<span class="et av">Sense confirmar</span>'}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="buit">Encara no hi ha comandes. Carrega-les a «Carregar documents».</div>`;
+    enllacaOrdre($('#tc'), run);
+    $('#tc').querySelectorAll('[data-com]').forEach(tr => tr.onclick = () => fitxaComanda(tr.dataset.com));
+  };
+  $('#fc').oninput = run; run();
+}
+function fitxaComanda(num) {
+  const c = E.comandes.find(x => x.num === num);
+  if (!c) return toast(`La comanda ${num} no està carregada`, true);
+  const ls = E.linies.filter(l => l.num_comanda === num);
+  const albs = E.albarans.filter(a => a.linies.some(l => l.num_comanda === num));
+  obreDlg(`Comanda ${esc(num)} del ${dtL(c.data)}`, `
+    <p>${esc(c.ref || '')}<br><span class="petit">Envia a: ${esc(c.adreca || '—')} · confirmació: ${esc(c.confirmacions.join(', ') || 'cap')} · carregada per ${esc(c.creat_per || '')}</span></p>
+    <table><thead><tr><th>Codi</th><th>Descripció</th><th>Client / agent</th><th class="n">Quant.</th><th class="n">Pendent</th><th>Confirmada</th><th>Prevista</th><th>Enviat</th><th>Estat</th></tr></thead><tbody>
+    ${ls.map(l => `<tr><td class="codi">${esc(l.codi_pf)}<div class="petit">${esc(l.codi_pett)}</div></td><td class="desc">${esc(l.descripcio)}
+      ${l.incidencies.length ? `<div class="petit" style="color:var(--vermell)">${esc(l.incidencies.join('; '))}</div>` : ''}
+      ${l.canvis.map(cv => `<div class="petit">${dt(cv.creat_el.slice(0, 10))}: data ${dt(cv.data_anterior)} → ${dt(cv.data_nova)} ${esc(cv.motiu || '')} (${esc(cv.usuari)})</div>`).join('')}</td>
+      <td class="petit">${esc(l.grup || '')}</td><td class="n">${nf(l.quantitat)}</td><td class="n">${nf(l.pendent)}</td><td>${dt(l.data_conf)}</td><td>${dt(l.data_prevista)}</td>
+      <td class="petit">${l.assignacions.map(a => `${nf(a.q)} u. ${esc(a.num_albara)} ${dt(a.data)}${a.desviacio != null ? ` (${a.desviacio > 0 ? '+' : ''}${a.desviacio} d)` : ''}`).join('<br>')}</td>
+      <td>${etEstat(l)}</td></tr>`).join('')}</tbody></table>
+    ${albs.length ? `<p class="petit">Albarans: ${albs.map(a => esc(a.num) + ' del ' + dt(a.data)).join(', ')}</p>` : ''}`,
+    `${editor() ? `<button class="btn perill" id="esb">Esborrar la comanda</button><span style="flex:1"></span>` : ''}<button class="btn" data-tanca>Tancar</button>`, true);
+  if ($('#esb')) $('#esb').onclick = () => esborra('comanda', num);
+}
+async function esborra(tipus, num) {
+  if (!confirm(`Segur que vols esborrar ${NOMS[tipus].toLowerCase()} ${num}? Es pot tornar a carregar el PDF.`)) return;
+  try { await api(`/api/document/${tipus}/${encodeURIComponent(num)}`, { method: 'DELETE' }); tancaDlg(); toast('Esborrat'); recarregar(); }
+  catch (e) { toast(e.message, true); }
+}
+
+// =============== CONFIRMACIONS ===============
+function vConfirmacions() {
+  const rows = E.confirmacions.slice().reverse();
+  const et = c => c.estat_calc === 'ok' ? '<span class="et ok">Correcta</span>' : c.estat_calc === 'revisada' ? '<span class="et">Revisada</span>' : `<span class="et mal">${c.incidencies.length} ${c.incidencies.length > 1 ? 'incidències' : 'incidència'}</span>`;
+  $('#main').innerHTML = `<h2>Confirmacions de Pettinaroli</h2><p class="sub">Les que tenen incidències queden marcades fins que algú les revisa.</p>
+    ${rows.length ? `<div class="taula"><table><thead><tr><th>Confirmació</th><th>Data</th><th>Comandes</th><th class="n">Línies</th><th>Sortida</th><th>Destinació</th><th>Estat</th><th>Nota</th></tr></thead><tbody>
+    ${rows.map(c => { const ds = [...new Set(c.linies.map(l => l.data_sortida).filter(Boolean))].sort();
+      return `<tr class="clic" data-conf="${esc(c.num)}"><td><b>${esc(c.num)}</b></td><td>${dt(c.data)}</td><td>${esc(c.comandes.join(', '))}</td><td class="n">${c.linies.length}</td>
+      <td>${ds.length > 1 ? dt(ds[0]) + ' a ' + dt(ds[ds.length - 1]) : dt(ds[0])}</td><td class="petit">${esc(c.destinacio || 'Magatzem')}</td><td>${et(c)}</td><td class="petit">${esc(c.nota || '')}</td></tr>`; }).join('')}</tbody></table></div>`
+      : '<div class="buit">Encara no hi ha confirmacions.</div>'}`;
+  $('#main').querySelectorAll('[data-conf]').forEach(tr => tr.onclick = () => fitxaConf(tr.dataset.conf));
+}
+function fitxaConf(num) {
+  const c = E.confirmacions.find(x => x.num === num); if (!c) return;
+  obreDlg(`Confirmació ${esc(num)} del ${dtL(c.data)}`, `
+    <p class="petit">Comandes ${esc(c.comandes.join(', '))} · destinació: ${esc(c.destinacio || 'magatzem LKN')}${c.transportista ? ' · ' + esc(c.transportista) : ''}</p>
+    ${c.incidencies.length ? `<ul class="llista-inc mal">${c.incidencies.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p><span class="et ok">Quadra amb la comanda</span></p>'}
+    ${c.avisos.length ? `<ul class="llista-inc av">${c.avisos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <table><thead><tr><th>Comanda</th><th>Codi Pettinaroli</th><th>Descripció</th><th class="n">Quant.</th><th class="n">Preu net</th><th>Sortida</th><th>Resultat</th></tr></thead><tbody>
+    ${c.linies.map(l => `<tr><td>${esc(l.num_comanda)}</td><td class="codi">${esc(l.codi_pett)}</td><td class="desc">${esc(l.descripcio)}</td><td class="n">${nf(l.quantitat)}</td><td class="n">${nf(l.preu_net, 2)}</td><td>${dt(l.data_sortida)}</td><td>${estatLiniaConf(l)}</td></tr>`).join('')}</tbody></table>
+    ${c.incidencies.length && editor() ? `<label class="camp" style="margin-top:14px"><span>Nota de la revisió (què s'ha fet: reclamat, acceptat el preu…)</span><input type="text" id="rNota" style="width:100%" value="${esc(c.nota || '')}"></label>` : ''}
+    ${c.revisada ? `<p class="petit">Revisada per ${esc(c.revisada_per || '')} el ${dt((c.revisada_el || '').slice(0, 10))}</p>` : ''}`,
+    `${editor() ? `<button class="btn perill" id="esb">Esborrar</button><span style="flex:1"></span>` : ''}<button class="btn" data-tanca>Tancar</button>
+     ${c.incidencies.length && editor() ? `<button class="btn prim" id="rDesa">${c.revisada ? 'Desar la nota' : 'Marcar com a revisada'}</button>` : ''}`, true);
+  if ($('#esb')) $('#esb').onclick = () => esborra('confirmacio', num);
+  if ($('#rDesa')) $('#rDesa').onclick = async () => {
+    try { await api(`/api/confirmacio/${encodeURIComponent(num)}/revisar`, { method: 'POST', body: { revisada: true, nota: $('#rNota').value } }); tancaDlg(); toast('Confirmació revisada'); recarregar(); }
+    catch (e) { toast(e.message, true); }
+  };
+}
+
+// =============== ALBARANS ===============
+function vAlbarans() {
+  const rows = E.albarans.slice().reverse();
+  $('#main').innerHTML = `<h2>Albarans de Pettinaroli</h2><p class="sub">La data de l'albarà és la de sortida d'Itàlia. Apunta-hi la data d'entrada al magatzem per mesurar el transport.</p>
+    ${rows.length ? `<div class="taula"><table><thead><tr><th>Albarà</th><th>Sortida Itàlia</th><th class="n">Línies</th><th>Comandes</th><th class="n">Colls</th><th class="n">Kg</th><th>Entrada magatzem</th><th class="n">Transport</th><th>Avisos</th></tr></thead><tbody>
+    ${rows.map(a => `<tr class="clic" data-alb="${esc(a.num)}"><td><b>${esc(a.num)}</b>${a.destinacio ? `<div class="petit">Directe a ${esc(a.destinacio)}</div>` : ''}</td><td>${dt(a.data)}</td><td class="n">${a.linies.length}</td>
+      <td class="petit">${esc([...new Set(a.linies.map(l => l.num_comanda))].join(', '))}</td><td class="n">${nf(a.colls)}</td><td class="n">${nf(a.pes_brut)}</td>
+      <td>${editor() && !a.destinacio ? `<input type="date" data-ent="${esc(a.num)}" value="${a.data_entrada || ''}">` : dt(a.data_entrada)}</td>
+      <td class="n">${a.data_entrada ? dies(a.data, a.data_entrada) + ' d' : ''}</td><td>${a.avisos.length ? `<span class="et av">${a.avisos.length}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="buit">Encara no hi ha albarans.</div>'}`;
+  $('#main').querySelectorAll('[data-ent]').forEach(i => {
+    i.onclick = e => e.stopPropagation();
+    i.onchange = async () => { try { await api('/api/entrada', { method: 'POST', body: { num_albara: i.dataset.ent, data: i.value } }); toast('Entrada desada'); recarregar(); } catch (e) { toast(e.message, true); } };
+  });
+  $('#main').querySelectorAll('[data-alb]').forEach(tr => tr.onclick = () => {
+    const a = E.albarans.find(x => x.num === tr.dataset.alb);
+    obreDlg(`Albarà ${esc(a.num)} del ${dtL(a.data)}`, `${a.avisos.length ? `<ul class="llista-inc av">${a.avisos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${taulaLiniesAlbara(a.linies)}`,
+      `${editor() ? `<button class="btn perill" id="esb">Esborrar</button><span style="flex:1"></span>` : ''}<button class="btn" data-tanca>Tancar</button>`, true);
+    if ($('#esb')) $('#esb').onclick = () => esborra('albara', a.num);
+  });
+}
+
+// =============== INDICADORS ===============
+function estadistica(ls) {
+  const as = ls.flatMap(l => l.assignacions.map(a => ({ ...a, l })));
+  const amb = as.filter(a => a.desviacio != null);
+  const mitj = arr => arr.length ? arr.reduce((x, y) => x + y, 0) / arr.length : null;
+  return {
+    n: as.length, lead: mitj(as.map(a => a.lead).filter(x => x != null)),
+    desv: mitj(amb.map(a => a.desviacio)), puntual: amb.length ? amb.filter(a => a.desviacio <= E.config.tolerancia_retard).length / amb.length : null,
+    nDesv: amb.length, transport: mitj(as.map(a => a.transport).filter(x => x != null)),
+    leadConf: mitj(ls.map(l => l.data_conf && dies(l.data_comanda, l.data_conf)).filter(x => x != null)), as,
+  };
+}
+function vIndicadors() {
+  const ls = E.linies.filter(l => !l.anterior);
+  const st = estadistica(ls);
+  // per article
+  const per = new Map(); ls.forEach(l => { if (!per.has(l.codi_pett)) per.set(l.codi_pett, []); per.get(l.codi_pett).push(l); });
+  const art = [...per.entries()].map(([codi, g]) => { const s = estadistica(g);
+    return { codi_pett: codi, codi_pf: g[0].codi_pf, descripcio: g[0].descripcio, linies: g.length, enviaments: s.n,
+      lead_conf: s.leadConf, lead_real: s.lead, retard: s.desv, max: Math.max(...s.as.map(a => a.desviacio ?? -Infinity)) };
+  }).filter(a => a.enviaments);
+  $('#main').innerHTML = `<h2>Indicadors</h2>
+    <p class="sub">Només comandes des del ${dtL(E.config.inici)}. Retard = data de l'albarà menys data confirmada original (els canvis per correu no compten).</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${st.puntual == null ? '—' : nf(st.puntual * 100) + ' %'}</div><div class="l">enviaments puntuals (${st.nDesv})</div></div>
+      <div class="kpi"><div class="v">${st.desv == null ? '—' : (st.desv > 0 ? '+' : '') + nf(st.desv, 1) + ' d'}</div><div class="l">retard mitjà sobre la data confirmada</div></div>
+      <div class="kpi"><div class="v">${st.leadConf == null ? '—' : nf(st.leadConf) + ' d'}</div><div class="l">termini confirmat mitjà (comanda → sortida)</div></div>
+      <div class="kpi"><div class="v">${st.lead == null ? '—' : nf(st.lead) + ' d'}</div><div class="l">termini real mitjà (comanda → albarà)</div></div>
+      <div class="kpi"><div class="v">${st.transport == null ? '—' : nf(st.transport, 1) + ' d'}</div><div class="l">transport Itàlia → magatzem</div></div>
+    </div>
+    <div class="graf"><h3 style="margin-top:0">Desviació de cada enviament</h3><div id="g1"></div></div>
+    <h3>Per article</h3>
+    <div class="barra"><span class="esp"></span><button class="btn" id="xArt">Exportar a Excel</button></div>
+    <div class="taula" id="tArt"></div>`;
+  $('#g1').innerHTML = grafDesviacio(st.as);
+  const run = () => {
+    const rs = ordena(art, UI.ord.k in (art[0] || {}) ? UI.ord : { k: 'retard', asc: false });
+    $('#tArt').innerHTML = rs.length ? `<table><thead><tr>${th('codi_pf', 'Codi')}${th('descripcio', 'Descripció')}${th('enviaments', 'Enviaments', 'n')}
+      ${th('lead_conf', 'Termini confirmat', 'n')}${th('lead_real', 'Termini real', 'n')}${th('retard', 'Retard mitjà', 'n')}${th('max', 'Pitjor', 'n')}</tr></thead><tbody>
+      ${rs.map(a => `<tr><td class="codi">${esc(a.codi_pf || '')}<div class="petit">${esc(a.codi_pett)}</div></td><td class="desc">${esc(a.descripcio)}</td><td class="n">${a.enviaments}</td>
+        <td class="n">${a.lead_conf == null ? '—' : nf(a.lead_conf) + ' d'}</td><td class="n">${a.lead_real == null ? '—' : nf(a.lead_real) + ' d'}</td>
+        <td class="n ${a.retard > 0 ? 'retard' : ''}">${a.retard == null ? '—' : (a.retard > 0 ? '+' : '') + nf(a.retard, 1) + ' d'}</td>
+        <td class="n">${Number.isFinite(a.max) ? (a.max > 0 ? '+' : '') + a.max + ' d' : '—'}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="buit">Quan arribin albarans de comandes posteriors al ' + dtL(E.config.inici) + ' aquí veuràs el termini real de cada article.</div>';
+    enllacaOrdre($('#tArt'), run);
+  };
+  $('#xArt').onclick = () => exportaExcel('Terminis per article Pettinaroli', art.map(a => ({ 'Codi PF': a.codi_pf, 'Codi Pettinaroli': a.codi_pett, 'Descripció': a.descripcio,
+    'Enviaments': a.enviaments, 'Termini confirmat (dies)': a.lead_conf && Math.round(a.lead_conf), 'Termini real (dies)': a.lead_real && Math.round(a.lead_real),
+    'Retard mitjà (dies)': a.retard && Math.round(a.retard * 10) / 10, 'Pitjor retard (dies)': Number.isFinite(a.max) ? a.max : '' })));
+  run();
+}
+// Punts: x = data de l'albarà, y = dies de desviació (positiu = tard)
+function grafDesviacio(as) {
+  // un punt per albarà i desviació (les línies del mateix enviament se sumen)
+  const ag = new Map();
+  for (const a of as.filter(a => a.desviacio != null)) {
+    const k = a.num_albara + '|' + a.desviacio;
+    if (!ag.has(k)) ag.set(k, { ...a, q: 0, codis: [] });
+    const g = ag.get(k); g.q += a.q; g.codis.push(a.l.codi_pf || a.l.codi_pett);
+  }
+  const pts = [...ag.values()];
+  if (!pts.length) return '<p class="petit">Encara no hi ha enviaments de comandes confirmades.</p>';
+  const W = 1000, H = 240, m = { l: 44, r: 12, t: 12, b: 28 };
+  const xs = pts.map(a => Date.parse(a.data));
+  let x0 = Math.min(...xs) - 5 * DIA, x1 = Math.max(...xs) + 5 * DIA;
+  if (x1 - x0 < 60 * DIA) { const c = (x0 + x1) / 2; x0 = c - 30 * DIA; x1 = c + 30 * DIA; }
+  const ys = pts.map(a => a.desviacio), ymax = Math.max(5, ...ys) + 2, ymin = Math.min(-5, ...ys) - 2;
+  const sx = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r), sy = v => m.t + (ymax - v) / (ymax - ymin) * (H - m.t - m.b);
+  const step = Math.max(1, Math.ceil((ymax - ymin) / 6 / 5) * 5);
+  let g = '';
+  for (let v = Math.ceil(ymin / step) * step; v <= ymax; v += step)
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="${v === 0 ? '#1C2321' : '#E1E6E3'}" stroke-width="${v === 0 ? 1.2 : 1}"/><text x="${m.l - 6}" y="${sy(v) + 4}" text-anchor="end">${v > 0 ? '+' : ''}${v}</text>`;
+  const mesos = []; for (let d = new Date(x0); d <= x1; d.setDate(d.getDate() + 1)) if (d.getDate() === 1) mesos.push(new Date(d));
+  mesos.forEach(d => {
+    const x = sx(+d);
+    g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="#E1E6E3"/>`;
+    if (x < W - m.r - 50) g += `<text x="${x + 4}" y="${H - 8}">${d.toLocaleDateString('ca', { month: 'short', year: '2-digit' })}</text>`;
+  });
+  g += pts.map(a => `<circle cx="${sx(Date.parse(a.data))}" cy="${sy(a.desviacio)}" r="${Math.min(9, 3 + Math.sqrt(a.q))}" fill="${a.desviacio > E.config.tolerancia_retard ? '#B42318' : '#00843D'}" fill-opacity=".7"><title>${esc(a.num_albara)} del ${dt(a.data)}: ${a.desviacio > 0 ? '+' : ''}${a.desviacio} dies, ${nf(a.q)} u. (${esc(a.codis.join(', '))})</title></circle>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Desviació de cada enviament en dies">${g}<text x="${m.l + 4}" y="${m.t + 10}">dies de retard</text></svg>`;
+}
+
+// =============== CONFIGURACIÓ ===============
+function vConfig() {
+  const c = E.config, ed = editor() ? '' : 'disabled';
+  $('#main').innerHTML = `<h2>Configuració</h2><div class="dues">
+    <div class="panell">
+      <label class="camp"><span>Data d'inici del control (les comandes d'abans no compten als indicadors)</span><input type="date" id="c_inici" value="${c.inici}" ${ed}></label>
+      <label class="camp"><span>Avís de comanda sense confirmar a partir de (dies)</span><input type="number" id="c_dies_sense_conf" value="${c.dies_sense_conf}" min="1" ${ed}></label>
+      <label class="camp"><span>Diferència de preu tolerada (€ per unitat)</span><input type="number" id="c_tolerancia_preu" value="${c.tolerancia_preu}" step="0.01" min="0" ${ed}></label>
+      <label class="camp"><span>Avís de termini llarg a partir de (dies des de la comanda)</span><input type="number" id="c_termini_llarg" value="${c.termini_llarg}" min="1" ${ed}></label>
+      <label class="camp"><span>Marge per considerar un enviament puntual (dies)</span><input type="number" id="c_tolerancia_retard" value="${c.tolerancia_retard}" min="0" ${ed}></label>
+      ${editor() ? '<button class="btn prim" id="cDesa">Desar la configuració</button>' : ''}
+    </div>
+    <div class="panell"><h3 style="margin-top:0">Resum dels dimecres</h3>
+      <p class="petit">És el que s'envia per correu cada dimecres al matí. El pots copiar quan vulguis.</p>
+      <textarea id="resum" readonly>Carregant…</textarea>
+      <div class="barra" style="margin-top:8px"><button class="btn" id="rCopia">Copiar</button><button class="btn" id="rCorreu">Obrir a Outlook</button></div>
+    </div></div>`;
+  if ($('#cDesa')) $('#cDesa').onclick = async () => {
+    const body = Object.fromEntries(Object.keys(c).map(k => [k, $('#c_' + k).value]));
+    try { await api('/api/config', { method: 'POST', body }); toast('Configuració desada'); recarregar(); } catch (e) { toast(e.message, true); }
+  };
+  api('/api/resum').then(r => {
+    $('#resum').value = r.text;
+    $('#rCopia').onclick = async () => { await navigator.clipboard.writeText(r.text); toast('Resum copiat'); };
+    $('#rCorreu').onclick = () => { location.href = `mailto:?subject=${encodeURIComponent(r.assumpte)}&body=${encodeURIComponent(r.text)}`; };
+  }).catch(e => $('#resum').value = e.message);
+}
+
+recarregar();
+</script>
+</body>
+</html>

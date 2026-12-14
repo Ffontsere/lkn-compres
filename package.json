@@ -1,0 +1,22 @@
+{
+  "name": "lkn-compres",
+  "version": "1.0.0",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test",
+    "dev": "node build.mjs && wrangler dev",
+    "db:local": "wrangler d1 execute lkn-compres --local --file=schema.sql",
+    "deploy": "node build.mjs && node --test && wrangler deploy"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^4.10.38"
+  },
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
